@@ -1,0 +1,17 @@
+// maglev.component - Button (Basic controls, SPEC §10).
+//
+// Planned signature:
+//   Button(label, on_click = none, icon = none, disabled = false, style = none)
+//
+// Minimal token-based defaults from the active theme; restyle via `style`
+// (style table entry, inline map, or merged list). Built entirely on
+// maglev.ui primitives once Levitas supports mixed Rust + Levitas libraries
+// (LEVITAS_CHANGES.md §1) and native keyword arguments (LEVITAS_CHANGES.md §2).
+
+from maglev.ui import box, text
+
+function Button(label, on_click = none, icon = none, disabled = false, style = none) {
+    // TODO(impl): token-based default style, :hover / :active / :focus_visible
+    // / :disabled state keys, Icon + Text children, OnClick wiring.
+    return box(children: [text(label)], style: style)
+}

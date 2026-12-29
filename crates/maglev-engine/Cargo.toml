@@ -1,0 +1,16 @@
+[package]
+name = "maglev-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Maglev runtime glue: reactive scheduler, on-demand frame scheduler, panic policy, reactive window model (scaffolding stubs)."
+
+[dependencies]
+maglev-layout = { workspace = true }
+maglev-motion = { workspace = true }
+maglev-platform = { workspace = true }
+maglev-reactive = { workspace = true }
+maglev-render = { workspace = true }
+maglev-style = { workspace = true }
+maglev-text = { workspace = true }
+maglev-widgets = { workspace = true }

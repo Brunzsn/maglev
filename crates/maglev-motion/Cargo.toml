@@ -1,0 +1,9 @@
+[package]
+name = "maglev-motion"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Maglev motion: keyframes registry, animation shorthand parsing, presence and scroll physics (scaffolding stubs)."
+
+[dependencies]
+maglev-style = { workspace = true }

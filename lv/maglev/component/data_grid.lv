@@ -1,0 +1,17 @@
+// maglev.component - List / DataGrid / Tree (Data, SPEC §10).
+//
+// Planned signature:
+//   DataGrid(rows, columns, on_select = none, style = none)
+//
+// Sorting, selection and column sizing are Levitas logic on top of
+// ui.scroll_area / ui.box. Virtualization is deferred (SPEC §14): all rows
+// render until the primitive exposes viewport hooks.
+
+from maglev.ui import box, scroll_area
+
+function DataGrid(rows, columns, on_select = none, style = none) {
+    // TODO(impl): header row, column sizing, sorting, selection state.
+    return box(children: [
+        scroll_area(children: [], direction: "vertical")
+    ], style: style)
+}

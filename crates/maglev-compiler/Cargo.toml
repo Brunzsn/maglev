@@ -1,0 +1,10 @@
+[package]
+name = "maglev-compiler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Reserved placeholder crate for Levitas-direction compiler integration (macros, compiler hooks, lints)."
+
+[dependencies]
+
+# TBD with the Levitas compiler direction (LEVITAS_CHANGES.md §5).

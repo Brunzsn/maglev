@@ -1,0 +1,12 @@
+[package]
+name = "maglev-render"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Maglev 2D renderer directly on wgpu: scene model, draw ops, headless snapshot harness (scaffolding stubs)."
+
+[dependencies]
+maglev-style = { workspace = true }
+maglev-text = { workspace = true }
+
+# Planned: wgpu, bytemuck, pollster, image, resvg / usvg (not declared while this crate is a stub).

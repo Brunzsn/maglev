@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+maglev-reactive = { path = "crates/maglev-reactive" }
+maglev-style = { path = "crates/maglev-style" }
+maglev-layout = { path = "crates/maglev-layout" }
+maglev-text = { path = "crates/maglev-text" }
+maglev-render = { path = "crates/maglev-render" }
+maglev-motion = { path = "crates/maglev-motion" }
+maglev-platform = { path = "crates/maglev-platform" }
+maglev-widgets = { path = "crates/maglev-widgets" }
+maglev-engine = { path = "crates/maglev-engine" }
+# Sibling checkout of the Levitas workspace (same layout as ../levitate).
+levitas-plugin = { path = "../Levitas/crates/plugin" }
+
+# ---------------------------------------------------------------------------
+# Planned third-party dependencies (dependency policy: pragmatic ecosystem use).
+# NOT declared while every crate is a lightweight stub; see ARCHITECTURE.md.
+# ---------------------------------------------------------------------------
+# maglev-platform: winit, windows (Win32 / DWM backdrops, snap, IME, clipboard)
+# maglev-layout:   taffy
+# maglev-text:     cosmic-text, swash
+# maglev-render:   wgpu, bytemuck, pollster, image, resvg / usvg
+# maglev-motion:   (none planned)
+# maglev-widgets:  (none planned beyond the Maglev crates)
+# maglev-engine:   (none planned beyond the Maglev crates)
+# maglev-compiler: TBD with the Levitas compiler direction

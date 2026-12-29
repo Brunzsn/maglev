@@ -1,0 +1,11 @@
+[package]
+name = "maglev-layout"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Maglev layout model on top of taffy: CSS flex/grid/block projection (scaffolding stubs)."
+
+[dependencies]
+maglev-style = { workspace = true }
+
+# Planned: taffy (not declared while this crate is a stub).

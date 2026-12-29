@@ -1,0 +1,25 @@
+// maglev.component - TextField / TextArea / NumberField / SearchField /
+// PasswordField (Text fields, SPEC §10).
+//
+// Planned signature:
+//   TextField(value = none, placeholder = "", disabled = false, style = none,
+//             on_input = none, on_change = none, on_submit = none)
+//
+// `value` accepts a signal (two-way binding, SPEC §4.7), a thunk (one-way), or
+// a plain string.
+
+from maglev.ui import box, text_input
+
+function TextField(value = none, placeholder = "", disabled = false, style = none, on_input = none, on_change = none, on_submit = none) {
+    // TODO(impl): token-based defaults, label/error slots, focus ring.
+    return box(children: [
+        text_input(
+            value: value,
+            placeholder: placeholder,
+            disabled: disabled,
+            on_input: on_input,
+            on_change: on_change,
+            on_submit: on_submit
+        )
+    ], style: style)
+}

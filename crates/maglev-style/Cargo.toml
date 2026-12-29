@@ -1,0 +1,8 @@
+[package]
+name = "maglev-style"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Maglev styling: style maps, transitions, themes and live token handles (scaffolding stubs)."
+
+[dependencies]

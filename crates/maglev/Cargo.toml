@@ -1,0 +1,16 @@
+[package]
+name = "maglev"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Maglev GUI framework for the Levitas language: plugin crate exposing native maglev.core / maglev.ui modules (scaffolding stubs)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+levitas-plugin = { workspace = true }
+maglev-engine = { workspace = true }
+maglev-reactive = { workspace = true }
+maglev-style = { workspace = true }

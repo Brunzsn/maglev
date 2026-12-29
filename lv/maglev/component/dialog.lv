@@ -1,0 +1,18 @@
+// maglev.component - Dialog / Drawer / Toast / DropdownMenu / ContextMenu
+// (Overlays & menus, SPEC §10).
+//
+// Planned signature:
+//   Dialog(open, title, children, on_dismiss = none, style = none)
+//
+// Built on the ui.overlay primitive with focus trapping and enter/exit
+// presence blocks (SPEC §6.6, §9.3).
+
+from maglev.ui import box, overlay, text
+
+function Dialog(open, title, children, on_dismiss = none, style = none) {
+    // TODO(impl): modal scrim, focus trap, Escape/outside-click dismissal,
+    // enter/exit presence styles from theme tokens.
+    return overlay(open: open, trap_focus: true, on_dismiss: on_dismiss, children: [
+        box(children: [text(title), children], style: style)
+    ])
+}

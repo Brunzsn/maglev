@@ -1,0 +1,11 @@
+[package]
+name = "maglev-platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Maglev Windows 11 platform layer: window options, events, clipboard, DnD, IME, hotkeys, system theme (scaffolding stubs)."
+
+[dependencies]
+maglev-style = { workspace = true }
+
+# Planned: winit, windows (Win32 / DWM) - not declared while this crate is a stub.

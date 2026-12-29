@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows 11 (fmt, clippy, check, test)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: Maglev
+    steps:
+      - name: Checkout Maglev
+        uses: actions/checkout@v4
+        with:
+          path: Maglev
+
+      # The `maglev` plugin crate depends on ../Levitas/crates/plugin by path
+      # (same layout as the levitate repository). The Levitas repository slug
+      # below is the public remote named in Levitas/README.md; update it if
+      # the canonical remote changes.
+      - name: Checkout Levitas (sibling path dependency)
+        uses: actions/checkout@v4
+        with:
+          repository: Brunzsn/levitas
+          path: Levitas
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Maglev
+
+      - name: Format
+        run: cargo fmt --all -- --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Check
+        run: cargo check --workspace --all-targets
+
+      - name: Test
+        run: cargo test --workspace

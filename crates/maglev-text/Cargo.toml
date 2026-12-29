@@ -1,0 +1,10 @@
+[package]
+name = "maglev-text"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Maglev text layout: pluggable shaping trait, cosmic-text backend stub, font registry."
+
+[dependencies]
+
+# Planned: cosmic-text, swash, fontdb (not declared while this crate is a stub).
