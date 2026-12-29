@@ -1,11 +1,12 @@
 //! Manifest of the native `maglev.ui` module (SPEC §6 - §9).
 //!
-//! The v1 plugin ABI exports exactly one module per library
-//! (`export_module!` generates the single `lv_plugin_entry_v1` symbol for
+//! The v2 plugin ABI exports exactly one module per library
+//! (`export_module!` generates the single `lv_plugin_entry_v2` symbol for
 //! `maglev.core`). The `maglev.ui` module is therefore declared here as data
 //! until Levitas supports multi-module / package libraries
 //! (`LEVITAS_CHANGES.md` §1). When that lands, these entries become the real
-//! `NativeModule` registration.
+//! `NativeModule` registration, each function declaring its parameter names
+//! in `export_module!` (keyword arguments, ABI v2) exactly like `maglev.core`.
 
 /// Module name as imported by Levitas code: `import maglev.ui as ui`.
 pub const MODULE_NAME: &str = "maglev.ui";

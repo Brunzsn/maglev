@@ -1,20 +1,32 @@
 # Levitas changes required by Maglev (memo)
 
-Maglev is built as a Levitas plugin (ABI v1) plus Levitas source components.
-The current Levitas tree already provides almost everything needed: the plugin
-SDK (`levitas-plugin`), host values with methods/properties, stored
-`Callback`s, async host operations, `task_spawn`, and `std.channel` /
-`std.isolate`. The items below are the gaps Maglev's design depends on.
+Maglev is built as a Levitas plugin (plugin ABI **v2**) plus Levitas source
+components. The Levitas tree already provides most of what Maglev needs: the
+plugin SDK (`levitas-plugin`), host values with methods/properties, stored
+`Callback`s, async host operations, `task_spawn`, `std.channel` /
+`std.isolate`, and - since Levitas commit `243f7d9` - **keyword arguments for
+native module functions**. The items below are the remaining gaps Maglev's
+design depends on.
 
 Nothing here is implemented in Maglev; this file is the hand-off list for the
 Levitas-side work that must land before real Maglev implementation starts.
+
+## Status
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Mixed Rust + Levitas libraries (package with submodules) | **open** - blocks real implementation |
+| 2 | Keyword arguments for native functions | **landed** in Levitas `243f7d9` (`feat(native): support keyword arguments`, ABI v2) |
+| 3 | Host event loop hook | **open** |
+| 4 | Structured error information across the host boundary | **open** |
+| 5 | Future static / compile-resolvable programming model | **open** (future; compiler crate reserved) |
 
 ---
 
 ## 1. Mixed Rust + Levitas libraries (package with submodules)
 
-**Needed by:** every Maglev import; the split between native primitives and
-Levitas batteries.
+**Status: open.** Needed by every Maglev import; the split between native
+primitives and Levitas batteries.
 
 Today a dynamic plugin is a single shared library exporting a single module
 whose name is one identifier (`import levitate` -> `src/levitate.dll`).
@@ -36,8 +48,9 @@ Requirements:
   more than one native module. Either the plugin ABI gains a multi-module
   export (e.g. the entry reports a list of module descriptors instead of one
   `export_module!`), or the loader accepts a package directory mapping
-  module names to libraries. `maglev.ui` is scaffolded as a native
-  `NativeModule` descriptor but cannot be registered until this exists.
+  module names to libraries. `maglev.ui` is scaffolded as a native module
+  manifest (`crates/maglev/src/ui_module.rs`) but cannot be registered until
+  this exists.
 - `maglev.component` contains Levitas files and must support
   `from maglev.component import Button, TextField`. Current Levitas has no
   re-export syntax (`SPEC.md` §9.1); the package format needs module
@@ -51,35 +64,48 @@ Requirements:
 libraries (`maglev`, `maglev_ui`) plus the `.lv` sources; the public import
 surface stays `maglev.core` / `maglev.ui` / `maglev.component`.
 
-## 2. Keyword arguments for native functions
+## 2. Keyword arguments for native functions - LANDED
 
-**Needed by:** every `maglev.ui` primitive and `maglev.core` function call.
+**Status: landed** in Levitas commit `243f7d9` (`feat(native): support keyword
+arguments`), which bumps the dynamic plugin ABI to **v2**
+(`lv_plugin_entry_v2`).
 
-The chosen API style is call-style constructors with keyword arguments:
+How Levitas now behaves (`SPEC.md` §6.3, §10.6, §10.8):
 
-```levitas
-ui.box(style: styles.root, children: [
-    ui.text("Hello", selectable: true),
-])
-core.state(0)
-```
+- An export entry in `export_module!` may list parameter names in parentheses
+  after the function identifier, in positional order:
+  `"state" => arity::exact(1) => api_state(initial)`.
+- A declared parameter list requires a bounded arity whose maximum equals the
+  parameter count; the arity minimum is the required prefix. Optional
+  parameters have no default expressions; an omitted optional parameter
+  before a supplied later one arrives as `none`, and trailing omitted
+  optionals are absent from the argument slice.
+- Callers may then pass positional arguments first and keyword arguments by
+  name in any order (`state(initial: 0)`, `run(win: w, root: tree)`).
+  Unknown names, duplicate bindings and missing required parameters raise
+  `"arity"` errors from the bridge.
+- Exports without a parameter list stay positional-only; **host-value methods
+  remain positional-only** (`win.set_title("x")` - Maglev already calls
+  methods positionally, so no change is needed there).
 
-Current Levitas (`SPEC.md` §6.3): native module functions and host-value
-methods are positional-only; keyword arguments raise
-`native function MODULE.NAME() does not accept keyword arguments`.
+What Maglev did with it:
 
-Requested: native module functions (at minimum) accept keyword arguments
-matched against parameter names declared in the module descriptor, with the
-same binding rules as user functions (positional first, then keywords, arity
-checked by the bridge). If host-value methods can join, `win.set_title(text: "x")`
-would work too, but that is optional - Maglev calls methods positionally.
-
-Until this lands, every Maglev example in `SPEC.md` is the target syntax only.
+- `crates/maglev/src/lib.rs` declares parameter names for all ten
+  `maglev.core` exports (`state(initial)`, `derived(compute)`,
+  `effect(run)`, `untrack(compute)`, `batch(work)`, `window(options)`,
+  `run(win, root)`, `set_error_hook(hook)`,
+  `bridge_channel(channel, handler)`,
+  `register_hotkey(accelerator, handler)`); `SPEC.md` §4 / §5 use the same
+  names in their signatures.
+- `maglev.ui` primitives will declare parameter names the same way when the
+  module becomes registrable (item 1).
+- Rebuild `maglev.dll` against the current `levitas-plugin` (ABI v2); older
+  `lv` binaries built for ABI v1 will reject it until rebuilt.
 
 ## 3. Host event loop hook
 
-**Needed by:** async event handlers, timers, channel messages, animations
-driven by tasks while the window is open.
+**Status: open.** Needed by async event handlers, timers, channel messages,
+animations driven by tasks while the window is open.
 
 `maglev.core.run(win, root)` is a blocking native call (the chosen entry
 style). It pumps the Windows message loop on the isolate thread. While it is
@@ -99,8 +125,8 @@ to the reactive flush on the same isolate.
 
 ## 4. Structured error information across the host boundary
 
-**Needed by:** the observer error hook (`core.set_error_hook`) and the
-panic-style report.
+**Status: open.** Needed by the observer error hook (`core.set_error_hook`)
+and the panic-style report.
 
 `HostError` carries `kind` + `message` only. For the error hook and the
 stderr report Maglev wants source location (file, line, column) and, when
@@ -110,8 +136,8 @@ an opaque error value or a host-callable `format_error(err)` would do.
 
 ## 5. Future static / compile-resolvable programming model
 
-**Needed by:** `maglev-compiler` (reserved crate) and the runes/scoped APIs
-that were deliberately deferred from the runtime surface.
+**Status: open (future).** Needed by `maglev-compiler` (reserved crate) and
+the runes/scoped APIs that were deliberately deferred from the runtime surface.
 
 When Levitas becomes statically typed and compile-resolvable, Maglev wants to
 layer:
@@ -137,5 +163,7 @@ until Levitas picks the mechanism.
 
 - No changes to host values, `Callback`, `task_spawn`, `std.channel` or
   `std.isolate` are needed for the runtime core.
+- No further kwargs work: native module functions now accept keyword arguments
+  (item 2); host-value methods stay positional-only, which Maglev accepts.
 - No change to `std.fs` is needed: Maglev reads image/SVG/font files itself
   through Rust (project-root relative), not through Levitas.

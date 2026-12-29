@@ -17,7 +17,7 @@ Sections tagged **(pending Levitas)** depend on items in
 
 Maglev is a GUI framework for the Levitas language. It is:
 
-- **A native Rust library delivered to Levitas as a dynamic plugin** (ABI v1,
+- **A native Rust library delivered to Levitas as a dynamic plugin** (ABI v2,
   `maglev.dll`), imported as the package `maglev`.
 - **Retained and fine-grained reactive**, in the spirit of Svelte 5: component
   functions run once, bindings subscribe to signals, updates patch only what
@@ -69,10 +69,14 @@ name is a single identifier. Multiple submodules (two native, one Levitas
 source) in one package require the package-level library support described in
 `LEVITAS_CHANGES.md` §1. All API below assumes that support.
 
-**(pending Levitas)** Native module functions are positional-only in current
-Levitas and reject keyword arguments (`SPEC.md` §6.3). This specification and
-every example use keyword arguments for native functions; see
-`LEVITAS_CHANGES.md` §2.
+**Native keyword arguments (landed in Levitas, plugin ABI v2).** Native
+module functions accept keyword arguments when their module descriptor
+declares parameter names; `maglev.core` declares them for all ten exports and
+`maglev.ui` primitives will declare them the same way (Levitas
+`export_module!`, `LEVITAS_CHANGES.md` §2). Every signature in §4-§9 lists its
+parameter names in positional order; those names are the keyword names.
+Host-value methods (`signal.get()`, `win.set_title("...")`, ...) remain
+positional-only.
 
 ### 2.1 Naming
 
@@ -123,7 +127,7 @@ count.update(n => n + 1)   // -> 2, returns the new value
   display `<signal>`.
 - A signal is **isolate-local** (§4.10).
 
-### 4.2 Derived - `derived(fn) -> derived`
+### 4.2 Derived - `derived(compute) -> derived`
 
 ```levitas
 double = derived(() => count.get() * 2)
@@ -131,11 +135,11 @@ double.get()           // -> 4
 ```
 
 - Auto-tracked, lazy, memoized. Reading `get()` records the signals read by
-  `fn`; the value is recomputed only when one of them changed.
+  `compute`; the value is recomputed only when one of them changed.
 - Read-only host value of type `"derived"`.
-- Errors raised by `fn` propagate to the reader.
+- Errors raised by `compute` propagate to the reader.
 
-### 4.3 Effects - `effect(fn) -> effect`
+### 4.3 Effects - `effect(run) -> effect`
 
 ```levitas
 stop = effect(() => {
@@ -147,25 +151,25 @@ stop.stop()
 
 - Auto-tracked. Runs once immediately, then re-runs when a tracked dependency
   changes.
-- `fn` may return a cleanup function. Cleanup runs before each re-run and once
+- `run` may return a cleanup function. Cleanup runs before each re-run and once
   when the effect is stopped/disposed.
 - Effects **MUST be synchronous** (async handlers are allowed, async effects
   are not; spawn a task inside the effect instead).
 - `.stop()` cancels the effect and runs pending cleanup; idempotent.
 
-### 4.4 `untrack(fn)` and `batch(fn)`
+### 4.4 `untrack(compute)` and `batch(work)`
 
-- `untrack(fn)` calls `fn` without subscribing the current tracking context to
-  signals read inside; returns `fn`'s result.
-- `batch(fn)` runs `fn`, collects all signal writes inside it, and flushes once
-  at the end; returns `fn`'s result.
+- `untrack(compute)` calls `compute` without subscribing the current tracking
+  context to signals read inside; returns its result.
+- `batch(work)` runs `work`, collects all signal writes inside it, and flushes
+  once at the end; returns its result.
 
 ### 4.5 Flush model
 
 - `sig.set(v)` updates the value **immediately**; readers of `get()` see the new
   value at once.
 - Dependent bindings and effects are marked dirty and **batched**: they flush
-  once at the end of the current event handler / effect / `batch(fn)` call
+  once at the end of the current event handler / effect / `batch(work)` call
   (Svelte-5-like).
 - Flush order: (1) dirty effects run (cleanup, then body); (2) dirty reactive
   props/bindings are re-evaluated and patched; (3) style/layout/paint are
@@ -309,7 +313,7 @@ Uncaught runtime errors are **not warnings**. The policy is panic-like:
 2. **Anything that still escapes at runtime is fatal.** When an error escapes
    an event handler, effect, thunk, derived, lifecycle hook or async task
    spawned by the engine:
-   1. registered error observer hooks (`set_error_hook(fn)`) are called with an
+   1. registered error observer hooks (`set_error_hook(hook)`) are called with an
       error info map `{"kind": string, "message": string, "origin": string}`
       (`origin` in `"event"` | `"effect"` | `"thunk"` | `"derived"` |
       `"mount"` | `"destroy"` | `"task"` | `"render"`); hooks are **observers

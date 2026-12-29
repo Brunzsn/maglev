@@ -3,7 +3,7 @@
 **A GUI framework for the [Levitas](../Levitas) language.**
 
 Maglev is a native Rust GUI library delivered to Levitas as a dynamic native
-plugin (Levitas plugin ABI v1, `maglev.dll`). Scripts import it as the package
+plugin (Levitas plugin ABI v2, `maglev.dll`). Scripts import it as the package
 `maglev` with three submodules:
 
 | Import | Kind | Contents |
@@ -36,8 +36,9 @@ core.run(win, Counter())
 ```
 
 > The snippet is the **target API** from `SPEC.md`; it cannot run yet. Native
-> keyword arguments and mixed Rust + Levitas libraries are Levitas-side changes
-> listed in `LEVITAS_CHANGES.md`.
+> keyword arguments have landed in Levitas (ABI v2, `export_module!` parameter
+> names); mixed Rust + Levitas libraries are still pending
+> (`LEVITAS_CHANGES.md` §1).
 
 ## Status: scaffolding
 
@@ -106,7 +107,9 @@ Maglev/
 ## Checking the workspace
 
 ```powershell
-cargo fmt --all -- --check
+# list our packages explicitly: `cargo fmt --all` would follow the path
+# dependency and reformat the sibling ../Levitas checkout
+cargo fmt -p maglev -p maglev-reactive -p maglev-style -p maglev-layout -p maglev-text -p maglev-render -p maglev-motion -p maglev-platform -p maglev-widgets -p maglev-engine -p maglev-compiler -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo check --workspace --all-targets
 cargo test --workspace

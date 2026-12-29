@@ -3,6 +3,11 @@
 //! Only `state` is minimally functional in the scaffolding phase: it returns a
 //! `signal` host value. The remaining exports document their contract and
 //! return a scaffolding error until the engine is implemented.
+//!
+//! Export parameter names are declared in `export_module!` (`lib.rs`), so all
+//! ten functions accept keyword arguments (plugin ABI v2). Host-value methods
+//! (`signal.get`, `signal.set`, `signal.update`) stay positional-only per
+//! Levitas rules.
 
 use std::cell::RefCell;
 use std::rc::Rc;

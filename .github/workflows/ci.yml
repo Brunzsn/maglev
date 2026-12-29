@@ -41,8 +41,10 @@ jobs:
         with:
           workspaces: Maglev
 
+      # Do NOT use `cargo fmt --all`: it follows the ../Levitas path dependency
+      # and would reformat the sibling Levitas checkout. List Maglev packages.
       - name: Format
-        run: cargo fmt --all -- --check
+        run: cargo fmt -p maglev -p maglev-reactive -p maglev-style -p maglev-layout -p maglev-text -p maglev-render -p maglev-motion -p maglev-platform -p maglev-widgets -p maglev-engine -p maglev-compiler -- --check
 
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings

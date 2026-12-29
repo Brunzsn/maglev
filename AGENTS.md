@@ -20,7 +20,7 @@ Use `cargo` from the workspace root (Windows 11 is the only first-class target
 for now):
 
 ```powershell
-cargo fmt --all -- --check
+cargo fmt -p maglev -p maglev-reactive -p maglev-style -p maglev-layout -p maglev-text -p maglev-render -p maglev-motion -p maglev-platform -p maglev-widgets -p maglev-engine -p maglev-compiler -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo check --workspace --all-targets
 cargo test --workspace
@@ -29,6 +29,11 @@ cargo test --workspace
 The `maglev` plugin crate has a path dependency on `../Levitas/crates/plugin`
 (a sibling checkout of the Levitas workspace). Keep it that way; do not vendor
 Levitas into this repository.
+
+**Never run `cargo fmt --all` or plain `cargo fmt` here:** it follows the path
+dependency into `../Levitas` and reformats the whole Levitas checkout. Always
+pass explicit `-p` package flags (the list above) so only Maglev crates are
+formatted.
 
 ## Rules for this phase (scaffolding)
 
